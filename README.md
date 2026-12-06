@@ -26,6 +26,8 @@ npm start           # serve the production build
 - **Relations** — link any column to another column in the same database. Crow's-foot markers, orthogonal routed connectors, delete/update actions, and per-column reference badges.
 - **Schema checks** — duplicate names, missing primary keys, unresolved or cross-database references, and invalid defaults are reported inline.
 - **Editing** — add, rename, retype, reorder, and delete columns; collapse tables; mark keys, unique columns, composite unique groups, descriptions, and tints.
+- **Inline column editing** — click a column name or type directly on the table card. `Tab` moves from the name field to the type picker, and a newly added column focuses its name immediately.
+- **Clear board** — the toolbar Clear action removes every table and database after a second confirming click.
 - **Canvas** — pan, zoom, fit-to-board, drag tables, drag whole database frames, and auto-arrange one or all databases.
 - **History** — undo/redo (80 steps), including drags.
 - **Command palette** — search tables, databases, and actions; jump to an off-screen object and it is panned into view.
