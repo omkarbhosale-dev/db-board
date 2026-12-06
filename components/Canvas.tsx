@@ -7,6 +7,7 @@ import {
   allTables,
   boardBounds,
   databaseBounds,
+  findColumn,
   problemsByTable,
   schemaProblems,
   tableRect,
@@ -193,6 +194,12 @@ export function Canvas({
     if (revealedRef.current === key) return;
     revealedRef.current = key;
     if (selection.kind === "relation") return;
+
+    if (selection.kind === "column") {
+      const hit = findColumn(doc, selection.id);
+      if (hit) revealInView(tableRect(hit.table));
+      return;
+    }
 
     if (selection.kind === "table") {
       for (const database of doc.databases) {

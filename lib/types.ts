@@ -77,6 +77,7 @@ export type Selection =
   | { kind: "table"; id: string }
   | { kind: "database"; id: string }
   | { kind: "relation"; id: string }
+  | { kind: "column"; id: string }
   | null;
 
 export type IssueScope = "board" | "database" | "table" | "column" | "relation";

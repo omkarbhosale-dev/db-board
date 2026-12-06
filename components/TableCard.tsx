@@ -156,14 +156,17 @@ export function TableCard({
             <button
               type="button"
               className="table-name table-name-btn"
-              title="Click to rename"
+              title="Click to open, double-click to rename"
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
+                event.stopPropagation();
+                select({ kind: "table", id: table.id });
+              }}
+              onDoubleClick={(event) => {
                 event.stopPropagation();
                 skipTableNameBlur.current = false;
                 setEditingName(true);
               }}
-              onDoubleClick={(event) => event.stopPropagation()}
             >
               {table.name || "unnamed"}
             </button>
@@ -209,6 +212,8 @@ export function TableCard({
                 const key = column.key ? KEY_LABEL[column.key] : null;
                 const selectedRelation =
                   selection?.kind === "relation" && selection.id === column.id;
+                const selectedColumn =
+                  selection?.kind === "column" && selection.id === column.id;
                 const linkSource = linkingColumnId === column.id;
                 const isTarget =
                   canBeTarget && linkingColumnId !== column.id;
@@ -234,6 +239,7 @@ export function TableCard({
                       "col-row",
                       key ? `key-${column.key}` : "",
                       selectedRelation ? "is-relation" : "",
+                      selectedColumn ? "is-column-selected" : "",
                       linkSource ? "is-link-source" : "",
                       isTarget ? "is-link-target" : "",
                       column.ref ? "has-ref" : "",
@@ -304,8 +310,13 @@ export function TableCard({
                       <button
                         type="button"
                         className="row-name row-name-btn"
-                        title="Click to rename"
+                        title="Click to open, double-click to rename"
                         onClick={(event) => {
+                          if (linkingColumnId) return;
+                          event.stopPropagation();
+                          select({ kind: "column", id: column.id });
+                        }}
+                        onDoubleClick={(event) => {
                           if (linkingColumnId) return;
                           event.stopPropagation();
                           beginNameEdit(column);

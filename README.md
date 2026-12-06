@@ -25,8 +25,8 @@ npm start           # serve the production build
 - **Multi-database boards** — every database gets its own framed canvas; multiple engines can live side by side.
 - **Relations** — link any column to another column in the same database. Dotted orthogonal connectors, crow's-foot / one markers that reflect real cardinality (`1:1`, `1:N`, `N:1`), delete/update actions, and a clickable `FK` badge on every referencing column.
 - **Schema checks** — duplicate names, missing primary keys, unresolved or cross-database references, and invalid defaults are reported inline.
-- **Editing** — add, rename, retype, reorder, and delete columns; rename a table by clicking its title; collapse tables; mark keys, unique columns, composite unique groups, descriptions, and tints.
-- **Inline editing** — click a column name or type directly on the table card. `Tab` moves from the name field to the type picker, and a newly added column focuses its name immediately. New columns start without optional flags.
+- **Editing** — add, rename, retype, reorder, and delete columns; double-click a table title to rename it; collapse tables; mark keys, unique columns, composite unique groups, descriptions, and tints.
+- **Inline editing** — single-click a column name to open it in the inspector, or double-click it to rename in place; click a type to change it. `Tab` moves from the name field to the type picker, and a newly added column focuses its name immediately. New columns start without optional flags.
 - **Panel focus** — selecting anything opens the inspector; clicking empty canvas or pressing `Escape` dismisses it.
 - **Clear board** — the toolbar Clear action removes every table and database after a second confirming click.
 - **Canvas** — pan, zoom, fit-to-board, drag tables, drag whole database frames, and auto-arrange one or all databases.

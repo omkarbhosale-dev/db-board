@@ -468,6 +468,11 @@ kbd {
   box-shadow: inset 2px 0 0 var(--teal);
 }
 
+.col-row.is-column-selected {
+  background: rgba(139, 157, 255, 0.11);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
 .col-row.is-link-source {
   background: rgba(139, 157, 255, 0.13);
   box-shadow: inset 2px 0 0 var(--accent);

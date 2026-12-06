@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -70,12 +70,17 @@ export function Sidebar({ open, onClose, onExport }: SidebarProps) {
   const { doc, selection, select } = board;
   const table =
     selection?.kind === "table" ? findTable(doc, selection.id) : null;
+  const column =
+    selection?.kind === "column" ? findColumn(doc, selection.id) : null;
   const database =
     selection?.kind === "database"
       ? findDatabase(doc, selection.id)
       : null;
   const relation =
     selection?.kind === "relation" ? findColumn(doc, selection.id) : null;
+  const activeTable =
+    table ??
+    (column ? { database: column.database, table: column.table } : null);
 
   return (
     <aside className={`inspector ${open ? "is-open" : ""}`}>
@@ -85,8 +90,8 @@ export function Sidebar({ open, onClose, onExport }: SidebarProps) {
             <LayoutGrid size={13} />
           </span>
           <span className="inspector-crumb-text">
-            {table
-              ? table.database.name
+            {activeTable
+              ? activeTable.database.name
               : database
                 ? "Database"
                 : relation
@@ -95,13 +100,15 @@ export function Sidebar({ open, onClose, onExport }: SidebarProps) {
           </span>
           <ChevronRight size={12} className="crumb-sep" />
           <strong>
-            {table
-              ? table.table.name || "unnamed table"
-              : database
-                ? database.name
-                : relation
-                  ? `${relation.table.name}.${relation.column.name}`
-                  : "Overview"}
+            {column
+              ? `${column.table.name || "unnamed"}.${column.column.name || "unnamed"}`
+              : table
+                ? table.table.name || "unnamed table"
+                : database
+                  ? database.name
+                  : relation
+                    ? `${relation.table.name}.${relation.column.name}`
+                    : "Overview"}
           </strong>
         </div>
         <button
@@ -114,11 +121,12 @@ export function Sidebar({ open, onClose, onExport }: SidebarProps) {
         </button>
       </header>
       <div className="inspector-scroll">
-        {table ? (
+        {activeTable ? (
           <TableInspector
-            key={table.table.id}
-            database={table.database}
-            table={table.table}
+            key={activeTable.table.id}
+            database={activeTable.database}
+            table={activeTable.table}
+            focusColumnId={column?.column.id}
           />
         ) : relation ? (
           <RelationInspector
@@ -590,9 +598,11 @@ function DatabaseInspector({ database }: { database: Database }) {
 function TableInspector({
   database,
   table,
+  focusColumnId,
 }: {
   database: Database;
   table: Table;
+  focusColumnId?: string;
 }) {
   const {
     doc,
@@ -606,7 +616,19 @@ function TableInspector({
     toggleUniqueColumn,
   } = useBoard();
   const def = engineOf(database.engine);
-  const [openColumn, setOpenColumn] = useState<string | null>(null);
+  const [openColumn, setOpenColumn] = useState<string | null>(
+    focusColumnId ?? null,
+  );
+  const focusColumnRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (focusColumnId) setOpenColumn(focusColumnId);
+  }, [focusColumnId]);
+
+  useEffect(() => {
+    if (!focusColumnId || openColumn !== focusColumnId) return;
+    focusColumnRef.current?.scrollIntoView({ block: "nearest" });
+  }, [focusColumnId, openColumn]);
   const relations = allRelations(doc);
   const outgoing = relations.filter(
     (relation) => relation.source.table.id === table.id,
@@ -679,6 +701,7 @@ function TableInspector({
                 table={table}
                 column={column}
                 open={openColumn === column.id}
+                nodeRef={column.id === focusColumnId ? focusColumnRef : undefined}
                 onToggle={() =>
                   setOpenColumn((current) =>
                     current === column.id ? null : column.id,
@@ -889,12 +912,14 @@ function ColumnEditor({
   column,
   open,
   onToggle,
+  nodeRef,
 }: {
   database: Database;
   table: Table;
   column: Column;
   open: boolean;
   onToggle: () => void;
+  nodeRef?: React.Ref<HTMLDivElement>;
 }) {
   const { doc, updateColumn, removeColumn, link } = useBoard();
   const def = engineOf(database.engine);
@@ -917,7 +942,10 @@ function ColumnEditor({
     updateColumn(table.id, column.id, value);
 
   return (
-    <div className={`column-card ${open ? "is-open" : ""}`}>
+    <div
+      ref={nodeRef}
+      className={`column-card ${open ? "is-open" : ""}`}
+    >
       <button type="button" className="column-card-head" onClick={onToggle}>
         <span className={`key-pill ${column.key ? `k-${column.key}` : ""}`}>
           {key?.short ?? "—"}
