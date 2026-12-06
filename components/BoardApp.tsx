@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Database, Sparkles, Table2 } from "lucide-react";
 import { allTables, sampleDoc } from "@/lib/model";
 import { useBoard } from "./BoardProvider";
@@ -36,6 +36,7 @@ export function BoardApp() {
       typeof window === "undefined" ||
       window.matchMedia("(min-width: 1180px)").matches,
   );
+  const hadSelection = useRef(false);
   const tables = allTables(doc);
 
   useEffect(() => {
@@ -110,13 +111,22 @@ export function BoardApp() {
   ]);
 
   useEffect(() => {
-    if (!selection) return;
-    if (window.innerWidth < 1180) setInspectorOpen(true);
+    if (selection) {
+      hadSelection.current = true;
+      setInspectorOpen(true);
+      return;
+    }
+    if (!hadSelection.current) return;
+    hadSelection.current = false;
+    setInspectorOpen(false);
   }, [selection]);
 
   return (
-    <main className="app-shell">
-      <Canvas inspectorOpen={inspectorOpen} />
+    <main className={`app-shell ${inspectorOpen ? "inspector-open" : ""}`}>
+      <Canvas
+        inspectorOpen={inspectorOpen}
+        onBackgroundClick={() => setInspectorOpen(false)}
+      />
       <Toolbar
         onExport={() => setExportOpen(true)}
         onSearch={() => setPaletteOpen(true)}

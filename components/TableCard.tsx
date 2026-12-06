@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import {
   AlertTriangle,
-  ArrowUpRight,
   ChevronDown,
   ChevronRight,
   Link2,
@@ -59,7 +58,16 @@ export function TableCard({
     columnId: string;
     field: "name" | "type";
   } | null>(null);
+  const [editingName, setEditingName] = useState(false);
   const skipNameBlur = useRef(false);
+  const skipTableNameBlur = useRef(false);
+
+  const commitTableName = (value: string) => {
+    skipTableNameBlur.current = true;
+    const name = value.trim();
+    if (name && name !== table.name) updateTable(table.id, { name });
+    setEditingName(false);
+  };
 
   const beginNameEdit = (column: Column) => {
     skipNameBlur.current = false;
@@ -102,7 +110,7 @@ export function TableCard({
       <header
         className="table-head"
         onPointerDown={(event) => {
-          if ((event.target as HTMLElement).closest("button")) return;
+          if ((event.target as HTMLElement).closest("button, input")) return;
           onDragStart(event, table.id, { x: table.x, y: table.y });
         }}
         onDoubleClick={(event) => {
@@ -114,7 +122,52 @@ export function TableCard({
           {def.label.slice(0, 1)}
         </span>
         <span className="table-head-copy">
-          <span className="table-name">{table.name || "unnamed"}</span>
+          {editingName ? (
+            <input
+              className="table-name-input"
+              defaultValue={table.name}
+              placeholder={`unnamed ${def.tableLabel}`}
+              autoFocus
+              spellCheck={false}
+              aria-label="Table name"
+              onFocus={(event) => event.currentTarget.select()}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
+              onDoubleClick={(event) => event.stopPropagation()}
+              onBlur={(event) => {
+                if (skipTableNameBlur.current) {
+                  skipTableNameBlur.current = false;
+                  return;
+                }
+                commitTableName(event.currentTarget.value);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  commitTableName(event.currentTarget.value);
+                } else if (event.key === "Escape") {
+                  event.preventDefault();
+                  skipTableNameBlur.current = true;
+                  setEditingName(false);
+                }
+              }}
+            />
+          ) : (
+            <button
+              type="button"
+              className="table-name table-name-btn"
+              title="Click to rename"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                skipTableNameBlur.current = false;
+                setEditingName(true);
+              }}
+              onDoubleClick={(event) => event.stopPropagation()}
+            >
+              {table.name || "unnamed"}
+            </button>
+          )}
           <span className="table-sub">
             {def.label} · {table.columns.length}{" "}
             {table.columns.length === 1 ? def.columnLabel : def.columnLabelPlural}
@@ -315,17 +368,22 @@ export function TableCard({
                         {typeLabel(database.engine, column.type, column.length)}
                       </button>
                     )}
-                    {refTarget ? (
+                    {!linkingColumnId && (refTarget || column.ref) ? (
                       <button
                         type="button"
-                        className="row-ref"
-                        title={`References ${refTarget.table.name}.${refTarget.column.name}`}
+                        className={`row-fk ${refTarget ? "" : "is-broken"}`}
+                        title={
+                          refTarget
+                            ? `Foreign key → ${refTarget.table.name}.${refTarget.column.name}`
+                            : "Unresolved foreign key"
+                        }
                         onClick={(event) => {
                           event.stopPropagation();
                           select({ kind: "relation", id: column.id });
                         }}
+                        onPointerDown={(event) => event.stopPropagation()}
                       >
-                        <ArrowUpRight size={13} />
+                        FK
                       </button>
                     ) : null}
                     {column.nullable && !key ? (

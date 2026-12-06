@@ -17,7 +17,13 @@ import { useBoard } from "./BoardProvider";
 import { RelationLayer } from "./RelationLayer";
 import { TableCard } from "./TableCard";
 
-export function Canvas({ inspectorOpen }: { inspectorOpen: boolean }) {
+export function Canvas({
+  inspectorOpen,
+  onBackgroundClick,
+}: {
+  inspectorOpen: boolean;
+  onBackgroundClick: () => void;
+}) {
   const board = useBoard();
   const {
     doc,
@@ -255,7 +261,10 @@ export function Canvas({ inspectorOpen }: { inspectorOpen: boolean }) {
     };
     stage.setPointerCapture(event.pointerId);
     setPanning(true);
-    if (event.button === 0 && !linking) select(null);
+    if (event.button === 0 && !linking) {
+      select(null);
+      onBackgroundClick();
+    }
   };
 
   const onStagePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {

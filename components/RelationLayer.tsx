@@ -3,6 +3,11 @@
 import { useMemo } from "react";
 import type { Relation, Rect } from "@/lib/types";
 import { relationGeometry } from "@/lib/geometry";
+import {
+  cardinalityLabel,
+  relationCardinality,
+  relationSummary,
+} from "@/lib/model";
 
 interface Props {
   relations: Relation[];
@@ -32,6 +37,7 @@ export function RelationLayer({
             relation.targetY ?? 0,
             obstacles,
           ),
+          ends: relationCardinality(relation),
         })),
     [relations, obstacles],
   );
@@ -39,73 +45,66 @@ export function RelationLayer({
   const selected = geometry.find(
     ({ relation }) => relation.id === selectedRelationId,
   );
+  const selectedLabel = selected
+    ? `${relationSummary(selected.relation)}  ${cardinalityLabel(
+        selected.relation,
+      )}`
+    : "";
 
   return (
     <svg className="relation-layer" aria-hidden="true">
       <defs>
         <marker
-          id="rel-crow"
-          viewBox="0 -6 12 12"
-          markerWidth="11"
-          markerHeight="11"
+          id="rel-many"
+          viewBox="-18 -11 18 22"
+          markerWidth="18"
+          markerHeight="22"
           refX="0"
           refY="0"
-          orient="auto"
+          orient="auto-start-reverse"
           markerUnits="userSpaceOnUse"
         >
-          <path d="M 10 0 L 0 -5 M 10 0 L 0 0 M 10 0 L 0 5" />
+          <path d="M -17 0 L 0 -9 M -17 0 L 0 9 M -17 0 L 0 0" />
         </marker>
         <marker
-          id="rel-crow-active"
-          viewBox="0 -6 12 12"
-          markerWidth="12"
-          markerHeight="12"
+          id="rel-many-active"
+          viewBox="-18 -11 18 22"
+          markerWidth="18"
+          markerHeight="22"
           refX="0"
           refY="0"
-          orient="auto"
+          orient="auto-start-reverse"
           markerUnits="userSpaceOnUse"
         >
-          <path d="M 10 0 L 0 -5 M 10 0 L 0 0 M 10 0 L 0 5" />
+          <path d="M -17 0 L 0 -9 M -17 0 L 0 9 M -17 0 L 0 0" />
         </marker>
         <marker
-          id="rel-tick"
-          viewBox="-2 -6 6 12"
-          markerWidth="7"
-          markerHeight="12"
-          refX="-0.5"
-          refY="0"
-          orient="auto"
-          markerUnits="userSpaceOnUse"
-        >
-          <path d="M 0 -5 L 0 5" />
-        </marker>
-        <marker
-          id="rel-dot"
-          viewBox="-3 -3 6 6"
-          markerWidth="5"
-          markerHeight="5"
+          id="rel-one"
+          viewBox="-10 -9 10 18"
+          markerWidth="10"
+          markerHeight="18"
           refX="0"
           refY="0"
-          orient="auto"
+          orient="auto-start-reverse"
           markerUnits="userSpaceOnUse"
         >
-          <circle cx="0" cy="0" r="2.4" />
+          <path d="M -7 -8 L -7 8" />
         </marker>
         <marker
-          id="rel-dot-active"
-          viewBox="-3.5 -3.5 7 7"
-          markerWidth="6"
-          markerHeight="6"
+          id="rel-one-active"
+          viewBox="-10 -9 10 18"
+          markerWidth="10"
+          markerHeight="18"
           refX="0"
           refY="0"
-          orient="auto"
+          orient="auto-start-reverse"
           markerUnits="userSpaceOnUse"
         >
-          <circle cx="0" cy="0" r="2.8" />
+          <path d="M -7 -8 L -7 8" />
         </marker>
       </defs>
 
-      {geometry.map(({ relation, geo }) => {
+      {geometry.map(({ relation, geo, ends }) => {
         const isSelected = relation.id === selectedRelationId;
         const isRelated =
           selectedTableId !== null &&
@@ -118,6 +117,22 @@ export function RelationLayer({
         ]
           .filter(Boolean)
           .join(" ");
+        const sourceMarker =
+          ends.source === "one"
+            ? isSelected
+              ? "rel-one-active"
+              : "rel-one"
+            : isSelected
+              ? "rel-many-active"
+              : "rel-many";
+        const targetMarker =
+          ends.target === "one"
+            ? isSelected
+              ? "rel-one-active"
+              : "rel-one"
+            : isSelected
+              ? "rel-many-active"
+              : "rel-many";
         return (
           <g key={relation.id} className="relation-group">
             <path
@@ -131,12 +146,8 @@ export function RelationLayer({
             <path
               className={className}
               d={geo.d}
-              markerStart={`url(#${
-                isSelected ? "rel-crow-active" : "rel-crow"
-              })`}
-              markerEnd={`url(#${
-                isSelected ? "rel-dot-active" : "rel-dot"
-              })`}
+              markerStart={`url(#${sourceMarker})`}
+              markerEnd={`url(#${targetMarker})`}
             />
           </g>
         );
@@ -147,12 +158,16 @@ export function RelationLayer({
           className="relation-label-group"
           transform={`translate(${selected.geo.labelX}, ${selected.geo.labelY})`}
         >
-          <text className="relation-label" textAnchor="start" dy="-6">
-            {`${selected.relation.source.table.name || "?"}.${
-              selected.relation.source.column.name || "?"
-            } → ${selected.relation.target.table.name || "?"}.${
-              selected.relation.target.column.name || "?"
-            }`}
+          <rect
+            className="relation-label-bg"
+            x={-10}
+            y={-26}
+            width={selectedLabel.length * 6.4 + 24}
+            height={22}
+            rx={7}
+          />
+          <text className="relation-label" x={0} y={-10}>
+            {selectedLabel}
           </text>
         </g>
       ) : null}

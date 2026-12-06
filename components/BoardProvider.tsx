@@ -431,7 +431,6 @@ export function BoardProvider({ children }: { children: React.ReactNode }) {
         const names = found.table.columns.map((column) => column.name);
         const column = newColumn(found.database.engine, {
           name: freshName(engineOf(found.database.engine).columnLabel, names),
-          nullable: true,
         });
         column.id = id;
         return {

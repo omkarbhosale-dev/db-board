@@ -924,6 +924,7 @@ function ColumnEditor({
         </span>
         <span className="column-card-name">
           {column.name || <em>unnamed</em>}
+          {column.ref ? <span className="mini-tag fk">FK</span> : null}
           {column.unique ? <span className="mini-tag">unique</span> : null}
           {column.nullable ? <span className="mini-tag muted">null</span> : null}
         </span>

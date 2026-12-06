@@ -782,6 +782,26 @@ export function relationSummary(relation: Relation) {
   return `${source} → ${target}`;
 }
 
+/** A column that is a key or unique can take part in at most one row. */
+export function isUniqueEnd(column: Column) {
+  return Boolean(column.key) || column.unique;
+}
+
+export function relationCardinality(relation: Relation) {
+  return {
+    source: isUniqueEnd(relation.source.column) ? "one" : "many",
+    target:
+      relation.target && !isUniqueEnd(relation.target.column) ? "many" : "one",
+  } as const;
+}
+
+export function cardinalityLabel(relation: Relation) {
+  const ends = relationCardinality(relation);
+  return `${ends.source === "one" ? "1" : "N"} : ${
+    ends.target === "one" ? "1" : "N"
+  }`;
+}
+
 /* ------------------------------------------------------------------ */
 /* Mutations                                                           */
 /* ------------------------------------------------------------------ */
