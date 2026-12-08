@@ -865,34 +865,53 @@ kbd {
 
 .relation-path {
   fill: none;
-  stroke: rgba(94, 234, 212, 0.55);
-  stroke-width: 2;
-  stroke-dasharray: 0 7.5;
+  stroke: rgba(148, 163, 184, 0.28);
+  stroke-width: 1.5;
+  stroke-dasharray: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: stroke 0.15s ease, stroke-width 0.15s ease;
-}
-
-.relation-path.is-related {
-  stroke: rgba(94, 234, 212, 0.82);
-}
-
-.relation-path.is-selected {
-  stroke: #9dfbee;
-  stroke-width: 2.4;
-  stroke-dasharray: 0 6;
-  filter: drop-shadow(0 0 6px rgba(94, 234, 212, 0.5));
+  transition: stroke 0.18s ease, stroke-width 0.18s ease;
 }
 
 .relation-group:hover .relation-path {
-  stroke: rgba(94, 234, 212, 0.92);
+  stroke: rgba(203, 213, 225, 0.5);
+}
+
+/* Relations touching the selected table (or a selected relation) turn into
+   travelling red dots so the active subgraph stands out from the dull lines. */
+.relation-path.is-related,
+.relation-path.is-selected {
+  stroke: rgba(248, 113, 113, 0.95);
+  stroke-width: 3;
+  stroke-dasharray: 0 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: relation-flow 0.9s linear infinite;
+}
+
+.relation-path.is-selected {
+  stroke: #fca5a5;
+  filter: drop-shadow(0 0 5px rgba(248, 113, 113, 0.45));
+}
+
+@keyframes relation-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relation-path.is-related,
+  .relation-path.is-selected {
+    animation: none;
+  }
 }
 
 #rel-many path,
 #rel-one path {
   fill: none;
-  stroke: rgba(94, 234, 212, 0.7);
-  stroke-width: 1.5;
+  stroke: rgba(148, 163, 184, 0.42);
+  stroke-width: 1.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -900,20 +919,20 @@ kbd {
 #rel-many-active path,
 #rel-one-active path {
   fill: none;
-  stroke: #9dfbee;
+  stroke: #f87171;
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .relation-label-bg {
-  fill: rgba(8, 10, 16, 0.94);
-  stroke: rgba(94, 234, 212, 0.3);
+  fill: rgba(12, 8, 10, 0.95);
+  stroke: rgba(248, 113, 113, 0.34);
   stroke-width: 1;
 }
 
 .relation-label {
-  fill: #b9fbef;
+  fill: #fecaca;
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.01em;

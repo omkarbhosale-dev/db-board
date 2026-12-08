@@ -110,6 +110,7 @@ export function RelationLayer({
           selectedTableId !== null &&
           (relation.source.table.id === selectedTableId ||
             relation.target?.table.id === selectedTableId);
+        const active = isSelected || isRelated;
         const className = [
           "relation-path",
           isSelected ? "is-selected" : "",
@@ -119,18 +120,18 @@ export function RelationLayer({
           .join(" ");
         const sourceMarker =
           ends.source === "one"
-            ? isSelected
+            ? active
               ? "rel-one-active"
               : "rel-one"
-            : isSelected
+            : active
               ? "rel-many-active"
               : "rel-many";
         const targetMarker =
           ends.target === "one"
-            ? isSelected
+            ? active
               ? "rel-one-active"
               : "rel-one"
-            : isSelected
+            : active
               ? "rel-many-active"
               : "rel-many";
         return (
