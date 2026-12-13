@@ -25,6 +25,7 @@ interface Props {
   onHelp: () => void;
   onToggleInspector: () => void;
   inspectorOpen: boolean;
+  importSignal: number;
 }
 
 export function Toolbar({
@@ -33,6 +34,7 @@ export function Toolbar({
   onHelp,
   onToggleInspector,
   inspectorOpen,
+  importSignal,
 }: Props) {
   const {
     doc,
@@ -63,6 +65,11 @@ export function Toolbar({
     return () => window.clearTimeout(timer);
   }, [clearing]);
 
+  useEffect(() => {
+    if (importSignal <= 0) return;
+    fileRef.current?.click();
+  }, [importSignal]);
+
   const targetedDatabase =
     selection?.kind === "database"
       ? doc.databases.find((database) => database.id === selection.id)
@@ -78,7 +85,12 @@ export function Toolbar({
   return (
     <>
       <header className="topbar">
-      <button type="button" className="search-trigger" onClick={onSearch}>
+      <button
+        type="button"
+        className="search-trigger"
+        onClick={onSearch}
+        data-anchor="search"
+      >
         <Search size={14} />
         <span>Search tables, databases, actions…</span>
         <kbd>
@@ -111,6 +123,7 @@ export function Toolbar({
         <button
           type="button"
           className="tool-btn"
+          data-anchor="add-table"
           onClick={() => {
             if (doc.databases.length === 0) {
               addDatabase("postgres");
@@ -157,6 +170,7 @@ export function Toolbar({
           type="button"
           className={`tool-btn issues-btn ${errorCount > 0 ? "has-error" : ""}`}
           onClick={onToggleInspector}
+          disabled={tables.length === 0}
           title="Schema checks"
         >
           <AlertTriangle size={14} />
@@ -193,6 +207,7 @@ export function Toolbar({
           className={`icon-btn ${inspectorOpen ? "is-active" : ""}`}
           title="Toggle inspector"
           onClick={onToggleInspector}
+          disabled={tables.length === 0}
         >
           <PanelRight size={15} />
         </button>

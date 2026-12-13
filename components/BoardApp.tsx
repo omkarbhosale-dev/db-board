@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Database, Sparkles, Table2 } from "lucide-react";
-import { allTables, sampleDoc } from "@/lib/model";
+import { Check } from "lucide-react";
+import { allTables } from "@/lib/model";
 import { useBoard } from "./BoardProvider";
 import { Canvas } from "./Canvas";
 import { CommandPalette } from "./CommandPalette";
@@ -10,6 +10,7 @@ import { ExportDialog } from "./ExportDialog";
 import { HelpDialog } from "./HelpDialog";
 import { Sidebar } from "./Sidebar";
 import { Toolbar } from "./Toolbar";
+import { WelcomeScreen } from "./WelcomeScreen";
 
 export function BoardApp() {
   const {
@@ -20,9 +21,6 @@ export function BoardApp() {
     link,
     setLinking,
     select,
-    addTable,
-    addDatabase,
-    resetDoc,
     undo,
     redo,
     toast,
@@ -31,6 +29,7 @@ export function BoardApp() {
   const [exportOpen, setExportOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [importSignal, setImportSignal] = useState(0);
   const [inspectorOpen, setInspectorOpen] = useState(
     () =>
       typeof window === "undefined" ||
@@ -61,6 +60,11 @@ export function BoardApp() {
       if (mod && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPaletteOpen(true);
+        return;
+      }
+      if (mod && event.key.toLowerCase() === "o") {
+        event.preventDefault();
+        setImportSignal((signal) => signal + 1);
         return;
       }
       if ((event.key === "?" || (event.shiftKey && event.key === "/")) && !typing) {
@@ -121,10 +125,13 @@ export function BoardApp() {
     setInspectorOpen(false);
   }, [selection]);
 
+  const empty = tables.length === 0;
+  const panelOpen = inspectorOpen && !empty;
+
   return (
-    <main className={`app-shell ${inspectorOpen ? "inspector-open" : ""}`}>
+    <main className={`app-shell ${panelOpen ? "inspector-open" : ""}`}>
       <Canvas
-        inspectorOpen={inspectorOpen}
+        inspectorOpen={panelOpen}
         onBackgroundClick={() => setInspectorOpen(false)}
       />
       <Toolbar
@@ -132,50 +139,22 @@ export function BoardApp() {
         onSearch={() => setPaletteOpen(true)}
         onHelp={() => setHelpOpen(true)}
         onToggleInspector={() => setInspectorOpen((open) => !open)}
-        inspectorOpen={inspectorOpen}
+        inspectorOpen={panelOpen}
+        importSignal={importSignal}
       />
-      <Sidebar
-        open={inspectorOpen}
-        onClose={() => setInspectorOpen(false)}
-        onExport={() => setExportOpen(true)}
-      />
+      {empty ? null : (
+        <Sidebar
+          open={panelOpen}
+          onClose={() => setInspectorOpen(false)}
+          onExport={() => setExportOpen(true)}
+        />
+      )}
 
-      {tables.length === 0 ? (
-        <div className="empty-board">
-          <div className="empty-card">
-            <span className="empty-icon">
-              <Table2 size={20} />
-            </span>
-            <h2>An empty canvas</h2>
-            <p>
-              Sketch a schema, grow relations, then export migrations or an ER
-              diagram. Your work stays in this browser.
-            </p>
-            <div className="empty-actions">
-              <button
-                type="button"
-                className="wide-btn primary"
-                onClick={() => {
-                  if (doc.databases.length === 0) addDatabase("postgres");
-                  else addTable(doc.databases[0].id);
-                }}
-              >
-                <Table2 size={14} /> Add first table
-              </button>
-              <button
-                type="button"
-                className="wide-btn"
-                onClick={() => resetDoc(sampleDoc())}
-              >
-                <Sparkles size={14} /> Load a demo schema
-              </button>
-            </div>
-            <div className="empty-engines">
-              <Database size={12} />
-              PostgreSQL · MySQL · MongoDB · Cassandra · DynamoDB
-            </div>
-          </div>
-        </div>
+      {empty ? (
+        <WelcomeScreen
+          onOpen={() => setImportSignal((signal) => signal + 1)}
+          onHelp={() => setHelpOpen(true)}
+        />
       ) : null}
 
       <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} />

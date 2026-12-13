@@ -36,7 +36,6 @@ import {
   newTable,
   nextTableSpot,
   normalizeDoc,
-  sampleDoc,
   setRelation,
   uid,
 } from "@/lib/model";
@@ -169,7 +168,7 @@ export function useBoard() {
 
 export function BoardProvider({ children }: { children: React.ReactNode }) {
   const [history, dispatch] = useReducer(historyReducer, {
-    doc: sampleDoc(),
+    doc: emptyDoc("Untitled schema"),
     past: [],
     future: [],
   });
@@ -186,7 +185,7 @@ export function BoardProvider({ children }: { children: React.ReactNode }) {
   const saveTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    const loaded = loadDocument() ?? sampleDoc();
+    const loaded = loadDocument() ?? emptyDoc("Untitled schema");
     dispatch({ type: "load", doc: loaded });
     const storedView = loadView();
     if (storedView) setViewState(storedView);

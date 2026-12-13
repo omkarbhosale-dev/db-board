@@ -486,7 +486,7 @@ export function Canvas({
       </div>
 
       <div className="stage-corner stage-corner-left" data-ui>
-        <div className="zoom-cluster">
+        <div className="zoom-cluster" data-anchor="zoom">
           <button
             type="button"
             className="icon-btn"
@@ -534,12 +534,16 @@ export function Canvas({
             <Maximize2 size={14} />
           </button>
         </div>
-        <div className="stage-caption">
-          <MousePointer2 size={11} />
-          {doc.databases.length} {doc.databases.length === 1 ? "database" : "databases"} ·{" "}
-          {tables.length} {tables.length === 1 ? "table" : "tables"} ·{" "}
-          {relations.length} {relations.length === 1 ? "relation" : "relations"}
-        </div>
+        {tables.length > 0 ? (
+          <div className="stage-caption">
+            <MousePointer2 size={11} />
+            {doc.databases.length}{" "}
+            {doc.databases.length === 1 ? "database" : "databases"} ·{" "}
+            {tables.length} {tables.length === 1 ? "table" : "tables"} ·{" "}
+            {relations.length}{" "}
+            {relations.length === 1 ? "relation" : "relations"}
+          </div>
+        ) : null}
       </div>
 
       <div className="stage-corner stage-corner-right" data-ui>
