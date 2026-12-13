@@ -11,11 +11,13 @@ import {
   Plus,
   Redo2,
   Search,
+  Share2,
   Trash2,
   Undo2,
 } from "lucide-react";
 import { schemaProblems, allTables } from "@/lib/model";
 import { useBoard } from "./BoardProvider";
+import { ShareDialog } from "./ShareDialog";
 
 interface Props {
   onExport: () => void;
@@ -48,6 +50,7 @@ export function Toolbar({
   } = useBoard();
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [clearing, setClearing] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const problems = schemaProblems(doc);
   const tables = allTables(doc);
   const errorCount = problems.filter(
@@ -73,7 +76,8 @@ export function Toolbar({
         : doc.databases[0];
 
   return (
-    <header className="topbar">
+    <>
+      <header className="topbar">
       <button type="button" className="search-trigger" onClick={onSearch}>
         <Search size={14} />
         <span>Search tables, databases, actions…</span>
@@ -159,6 +163,17 @@ export function Toolbar({
           <span>{problems.length}</span>
         </button>
 
+        <button
+          type="button"
+          className="tool-btn"
+          onClick={() => setShareOpen(true)}
+          disabled={tables.length === 0}
+          title="Share a read-only link to this board"
+        >
+          <Share2 size={14} />
+          <span>Share</span>
+        </button>
+
         <button type="button" className="tool-btn primary" onClick={onExport}>
           <Download size={14} />
           <span>Export</span>
@@ -208,6 +223,8 @@ export function Toolbar({
           }}
         />
       </div>
-    </header>
+      </header>
+      <ShareDialog open={shareOpen} onClose={() => setShareOpen(false)} />
+    </>
   );
 }
