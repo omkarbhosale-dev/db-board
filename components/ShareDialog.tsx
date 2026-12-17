@@ -195,10 +195,10 @@ export function ShareDialog({ open, onClose }: Props) {
           </div>
 
           <p className="share-note">
-            The board is compressed into the part of the link after the{" "}
-            <code>#</code>. It is never uploaded or stored on a server, so this
-            snapshot stays exactly as shared — editing your copy later will not
-            change this link.
+            The board is packed into a compact binary form inside the part of
+            the link after the <code>#</code>. It is never uploaded or stored on
+            a server, so this snapshot stays exactly as shared — editing your
+            copy later will not change this link.
           </p>
 
           {longLink ? (

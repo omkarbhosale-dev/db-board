@@ -1,20 +1,22 @@
 import type { BoardDoc, Database, Table } from "./types";
 import { freshName, normalizeDoc, TABLE_WIDTH, uid } from "./model";
+import { decodeBoardBinary, encodeBoardBinary } from "./shareCodec";
 
 /**
  * Share links carry the whole board in the URL fragment, so nothing is ever
- * stored on a server. The payload is gzipped (when that makes it smaller) and
- * base64url encoded:
+ * stored on a server. The board is packed into a compact binary form (see
+ * shareCodec.ts), gzipped when that makes it smaller, and base64url encoded:
  *
- *   https://app.example/share#b=v1.g.H4sIA...
+ *   https://app.example/share#b=v2.g.AQAK...
  *
- * The fragment is never sent to the server, which keeps shared boards as
- * private as the link itself.
+ * `v1` links (gzipped JSON) from earlier builds still decode. The fragment is
+ * never sent to the server, which keeps shared boards as private as the link.
  */
 
-const VERSION = "v1";
+const VERSION = "v2";
+const LEGACY_VERSION = "v1";
 const MAX_PAYLOAD_CHARS = 160_000;
-const MAX_JSON_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_DATABASES = 60;
 const MAX_TABLES = 1_200;
 const MAX_COLUMNS = 12_000;
@@ -82,32 +84,14 @@ async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
 
 /** Encode a board into the code that follows `#b=` in a share link. */
 export async function encodeShare(doc: BoardDoc): Promise<string> {
-  const json = JSON.stringify(doc);
-  const raw = new TextEncoder().encode(json);
+  const raw = encodeBoardBinary(doc);
   const packed = await gzip(raw);
   const useGzip = packed !== null && packed.length < raw.length;
-  const payload = useGzip ? (packed as Uint8Array) : raw;
+  const payload = useGzip ? packed : raw;
   return `${VERSION}.${useGzip ? "g" : "r"}.${bytesToBase64Url(payload)}`;
 }
 
-/** Decode the `#b=` code from a share link back into a validated board. */
-export async function decodeShare(code: string): Promise<BoardDoc> {
-  if (!code) throw new ShareLinkError("This link does not contain a board.");
-  if (code.length > MAX_PAYLOAD_CHARS) {
-    throw new ShareLinkError("This share link is too large to open.");
-  }
-
-  const [version, mode, ...rest] = code.split(".");
-  if (version !== VERSION || (mode !== "g" && mode !== "r") || rest.length === 0) {
-    throw new ShareLinkError("This share link uses an unsupported format.");
-  }
-
-  const packed = base64UrlToBytes(rest.join("."));
-  const bytes = mode === "g" ? await gunzip(packed) : packed;
-  if (bytes.length > MAX_JSON_BYTES) {
-    throw new ShareLinkError("This shared board is too large to open.");
-  }
-
+function decodeLegacyJson(bytes: Uint8Array): BoardDoc {
   let raw: unknown;
   try {
     raw = JSON.parse(new TextDecoder().decode(bytes));
@@ -154,7 +138,38 @@ export async function decodeShare(code: string): Promise<BoardDoc> {
   return normalizeDoc(source);
 }
 
-/** Read the code out of a location hash such as `#b=v1.g...`. */
+/** Decode the `#b=` code from a share link back into a validated board. */
+export async function decodeShare(code: string): Promise<BoardDoc> {
+  if (!code) throw new ShareLinkError("This link does not contain a board.");
+  if (code.length > MAX_PAYLOAD_CHARS) {
+    throw new ShareLinkError("This share link is too large to open.");
+  }
+
+  const [version, mode, ...rest] = code.split(".");
+  if (
+    (version !== VERSION && version !== LEGACY_VERSION) ||
+    (mode !== "g" && mode !== "r") ||
+    rest.length === 0
+  ) {
+    throw new ShareLinkError("This share link uses an unsupported format.");
+  }
+
+  const packed = base64UrlToBytes(rest.join("."));
+  const bytes = mode === "g" ? await gunzip(packed) : packed;
+  if (bytes.length > MAX_BYTES) {
+    throw new ShareLinkError("This shared board is too large to open.");
+  }
+
+  if (version === LEGACY_VERSION) return decodeLegacyJson(bytes);
+
+  try {
+    return decodeBoardBinary(bytes);
+  } catch {
+    throw new ShareLinkError("This share link is damaged or incomplete.");
+  }
+}
+
+/** Read the code out of a location hash such as `#b=v2.g...`. */
 export function readShareHash(hash: string): string | null {
   const value = hash.startsWith("#") ? hash.slice(1) : hash;
   if (!value) return null;
